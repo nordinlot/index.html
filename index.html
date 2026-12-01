@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>SCK WaterLog — Rekod Bacaan Meter Air (Cloud & Google Auth)</title>
+  <title>SCK WaterLog — Rekod Bacaan & Pemantauan Kebocoran Air</title>
 
   <!-- Konfigurasi iPhone & iPad Web App (Add to Home Screen) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,7 +19,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -61,28 +61,28 @@
       width: 100%;
       max-width: 297mm;
       min-height: 205mm;
-      padding: 8mm 10mm;
+      padding: 6mm 8mm;
     }
 
     .a4-portrait {
       width: 100%;
       max-width: 210mm;
       min-height: 290mm;
-      padding: 10mm 12mm;
+      padding: 8mm 10mm;
     }
 
     .excel-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 9px;
-      line-height: 1.25;
+      line-height: 1.2;
       color: #0F172A;
     }
 
     .excel-table th,
     .excel-table td {
       border: 1px solid #334155;
-      padding: 2.5px 3px;
+      padding: 2px 3px;
       text-align: center;
       vertical-align: middle;
     }
@@ -91,10 +91,20 @@
       font-weight: 700;
     }
 
+    /* Baris Jumlah Bawah Jadual — Lebih Besar & Tebal untuk Cetakan */
+    .excel-table tr.summary-total-row td {
+      border-top: 2.5px solid #0F172A !important;
+      border-bottom: 2.5px solid #0F172A !important;
+      font-size: 11.5px !important;
+      font-weight: 900 !important;
+      padding: 4.5px 4px !important;
+      letter-spacing: 0.01em;
+    }
+
     @media print {
       @page {
         size: A4;
-        margin: 6mm;
+        margin: 5mm;
       }
 
       html, body {
@@ -118,7 +128,7 @@
         box-shadow: none !important;
         border: none !important;
         margin: 0 !important;
-        padding: 2mm !important;
+        padding: 1.5mm !important;
         width: 100% !important;
         max-width: 100% !important;
         min-height: auto !important;
@@ -148,10 +158,8 @@
   <!-- ===================================================================== -->
   <div id="auth-modal" class="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 transition-opacity">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-800 relative overflow-hidden">
-      <!-- Hiasan Latar Atas -->
       <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-sck-dark via-sck-primary to-sky-400"></div>
 
-      <!-- Butang Tutup (Jika sudah ada sesi atau ingin masuk sebagai tetamu) -->
       <button onclick="continueAsGuest()" title="Teruskan Tanpa Log Masuk" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" />
@@ -169,17 +177,16 @@
         </div>
 
         <span class="text-[11px] font-extrabold uppercase tracking-widest text-sck-accent dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-3 py-1 rounded-full border border-sky-200 dark:border-sky-800 mb-2">
-          Sistem Fasiliti SCK Kuantan
+          SCK Wooden Industries Sdn Bhd • Kuantan
         </span>
         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Log Masuk SCK WaterLog
         </h2>
         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-          Log masuk menggunakan akaun <strong>Google</strong> untuk menyegerakkan rekod bacaan meter air dan gambar bukti ke Firebase Cloud secara masa nyata.
+          Log masuk menggunakan akaun <strong>Google</strong> untuk menyegerakkan rekod bacaan meter air, graf kebocoran, dan bukti gambar ke Firebase Cloud.
         </p>
       </div>
 
-      <!-- Paparan Ralat Auth (jika popup disekat atau domain belum didaftarkan) -->
       <div id="auth-error-box" class="hidden mt-4 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200">
         <div class="font-bold flex items-center gap-1.5">
           <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -192,7 +199,6 @@
       </div>
 
       <div class="mt-6 space-y-3">
-        <!-- Butang Utama Google Sign-In Popup -->
         <button id="btn-google-signin" onclick="loginWithGooglePopup()" class="w-full py-3.5 px-4 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-sm border-2 border-slate-200 dark:border-slate-700 shadow-sm hover:shadow transition flex items-center justify-center gap-3 active:scale-[0.99]">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
@@ -203,7 +209,6 @@
           <span id="btn-google-text">Teruskan dengan Google (Popup)</span>
         </button>
 
-        <!-- Pilihan Ruang Kerja Cloud (Kongsi Pasukan SCK vs Peribadi) -->
         <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs">
           <span class="text-slate-600 dark:text-slate-300 font-medium">Mod Penyegerakan:</span>
           <select id="sync-scope-select" onchange="handleSyncScopeChange(this.value)" class="bg-transparent font-bold text-sck-primary dark:text-sky-400 focus:outline-none cursor-pointer">
@@ -218,7 +223,6 @@
           <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
         </div>
 
-        <!-- Butang Mod Tetamu / Luar Talian -->
         <button onclick="continueAsGuest()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm transition">
           Mod Tetamu / Luar Talian (LocalStorage)
         </button>
@@ -255,13 +259,12 @@
               Menyambung...
             </span>
           </div>
-          <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">Rekod Bacaan Meter Air Mingguan & Awal Bulan</p>
+          <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">Rekod Bacaan Meter & Pemantauan Kebocoran Air</p>
         </div>
       </div>
 
-      <!-- Kawalan Kanan: Pemilih Bulan, Mod Gelap, Profil Pengguna Google -->
+      <!-- Kawalan Kanan -->
       <div class="flex items-center gap-2 ml-auto sm:ml-0">
-        <!-- Suis Penukar Pantas Ruang Cloud (Apabila Log Masuk Google) -->
         <div id="header-scope-pill" class="hidden bg-white/15 border border-white/25 rounded-xl px-2 py-1.5 items-center gap-1">
           <select id="header-scope-select" onchange="handleSyncScopeChange(this.value)" title="Tukar Ruang Simpanan Cloud" class="bg-transparent text-white font-bold text-[11px] sm:text-xs focus:outline-none cursor-pointer">
             <option value="personal" class="text-slate-900">Peribadi (sck_waterlog)</option>
@@ -279,7 +282,7 @@
           </select>
         </div>
 
-        <!-- Butang Toggle Dark / Light Mode -->
+        <!-- Toggle Dark / Light Mode -->
         <button onclick="toggleDarkMode()" title="Tukar Mod Gelap / Cerah" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition" aria-label="Tukar Mod Gelap">
           <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5" />
@@ -290,7 +293,7 @@
           </svg>
         </button>
 
-        <!-- Butang Panduan iPhone -->
+        <!-- Panduan iPhone -->
         <button onclick="openIphoneGuideModal()" title="Pasang di iPhone / iPad" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition hidden sm:flex" aria-label="Panduan iPhone">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="7" y="2" width="10" height="20" rx="2.5" />
@@ -298,7 +301,7 @@
           </svg>
         </button>
 
-        <!-- Widget Akaun Google / Butang Log Masuk -->
+        <!-- Widget Akaun Google -->
         <div id="header-auth-area">
           <button onclick="openAuthModal()" class="flex items-center gap-1.5 bg-white text-sck-primary hover:bg-sky-50 font-bold text-xs px-3 py-2 rounded-xl shadow-sm transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24">
@@ -324,10 +327,9 @@
         </button>
         <button id="tab-btn-table" onclick="switchTab('table')" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition text-sky-100 hover:bg-white/10">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M3 9h18M3 15h18M9 3v18" />
+            <path d="M3 3v18h18M9 17V9M14 17V5M19 17v-4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span>Jadual Bulanan</span>
+          <span>Jadual & Graf Kebocoran</span>
         </button>
         <button id="tab-btn-export" onclick="switchTab('export')" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition text-sky-100 hover:bg-white/10">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -359,7 +361,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">Borang Bacaan & Bukti Gambar Meter</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Isi bacaan baru & lampirkan gambar Timemark. Data disegerakkan secara automatik ke Cloud.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Isi bacaan baru & lampirkan gambar Timemark. Sistem akan menyemak secara automatik jika penggunaan melangkaui purata normal.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="setQuickToday()" class="text-xs font-bold px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sck-primary dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition">
@@ -405,14 +407,27 @@
       <div id="meters-input-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       </div>
 
-      <!-- Kad Rumusan Langsung -->
+      <!-- Kad Rumusan Langsung & Semakan Kebocoran Serta-Merta -->
       <div class="bg-gradient-to-br from-slate-900 to-sck-dark text-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-800">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Rumusan Automatik Rekod Ini</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Rumusan Automatik & Pengesan Kebocoran</span>
             <h3 class="text-base font-bold">Pengiraan Penggunaan Air (m³)</h3>
           </div>
           <span class="text-xs text-sky-200 bg-white/10 px-3 py-1 rounded-full self-start">Formula Excel SCK: Bomba - Kilang Sebelah</span>
+        </div>
+
+        <!-- Amaran Langsung Jika Bacaan Input Terlalu Tinggi -->
+        <div id="live-leak-alert-banner" class="hidden mb-3 p-3.5 rounded-xl bg-rose-600/95 border-2 border-rose-300 text-white shadow-lg">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="text-xs sm:text-sm">
+              <div class="font-black uppercase tracking-wide">AMARAN: BACAAN MELANGKAUI PURATA PENGGUNAAN NORMAL!</div>
+              <p id="live-leak-alert-text" class="text-rose-100 mt-0.5 font-medium"></p>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -425,10 +440,13 @@
             <div id="live-ks-usage" class="text-2xl font-extrabold text-amber-300 mt-1">0 <span class="text-xs font-normal text-amber-200">m³</span></div>
             <div id="live-ks-small-note" class="text-[11px] text-amber-100/80 mt-0.5">Meter Kecil KS: 0 m³</div>
           </div>
-          <div class="bg-emerald-500/25 border border-emerald-300/40 rounded-xl p-3.5">
-            <div class="text-xs text-emerald-200">3. Penggunaan Bersih SCK</div>
+          <div id="live-sck-card" class="bg-emerald-500/25 border border-emerald-300/40 rounded-xl p-3.5 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-emerald-200">3. Penggunaan Bersih SCK</span>
+              <span id="live-sck-status-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200">NORMAL</span>
+            </div>
             <div id="live-sck-usage" class="text-2xl font-extrabold text-emerald-300 mt-1">0 <span class="text-xs font-normal text-emerald-200">m³</span></div>
-            <div class="text-[11px] text-emerald-100/80 mt-0.5">= Bomba SCK - Kilang Sebelah</div>
+            <div id="live-sck-avg-note" class="text-[11px] text-emerald-100/80 mt-0.5">Purata Normal: - m³/sesi</div>
           </div>
         </div>
 
@@ -450,11 +468,79 @@
       </div>
     </div>
 
-    <!-- TAB 2: JADUAL BULANAN & RINGKASAN ANALISIS -->
+    <!-- TAB 2: JADUAL BULANAN, GRAF KEBOCORAN & RINGKASAN ANALISIS -->
     <div id="view-table" class="hidden space-y-4">
       <div id="monthly-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       </div>
 
+      <!-- GRAF MUDAH PEMANTAUAN KEBOCORAN AIR (WATER LEAK DETECTION CHART) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 transition-colors">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sck-primary dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                Graf Pengesan Kebocoran Air
+              </span>
+              <span id="chart-overall-badge" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Status: Normal
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white mt-1">
+              Carta Penggunaan Air Bersih SCK vs Purata Normal (m³)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Bar bertukar <strong class="text-rose-600 dark:text-rose-400">MERAH</strong> jika bacaan melangkaui had amaran (+25% melebihi purata normal) — petanda awal paip bocor atau injap rosak.
+            </p>
+          </div>
+
+          <!-- Kawalan Tetapan Had Amaran / Purata Normal -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <div>
+              <label for="custom-threshold-input" class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Had Amaran Kebocoran (m³)</label>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <input type="number" id="custom-threshold-input" min="1" placeholder="Auto" oninput="handleThresholdInputChange(this.value)"
+                  class="w-24 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-sck-accent outline-none" />
+                <button type="button" onclick="resetAutoThreshold()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 transition">
+                  Auto (+25%)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner Amaran Kebocoran Jika Dikesan -->
+        <div id="chart-leak-warning-box" class="hidden mt-3 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-100">
+        </div>
+
+        <!-- Kanvas Graf SVG Mudah & Responsif -->
+        <div id="leak-chart-container" class="mt-4">
+        </div>
+
+        <!-- Legenda Graf -->
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="flex items-center gap-1.5 font-semibold">
+              <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span>
+              Penggunaan Normal
+            </span>
+            <span class="flex items-center gap-1.5 font-bold text-rose-600 dark:text-rose-400">
+              <span class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></span>
+              Tinggi / Syak Kebocoran Air
+            </span>
+            <span class="flex items-center gap-1.5 font-semibold text-sck-primary dark:text-sky-400">
+              <span class="w-5 border-t-2 border-dashed border-sky-600 inline-block"></span>
+              Purata Normal
+            </span>
+            <span class="flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+              <span class="w-5 border-t-2 border-dashed border-rose-600 inline-block"></span>
+              Garis Had Amaran Kebocoran
+            </span>
+          </div>
+          <div id="chart-stats-footer" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></div>
+        </div>
+      </div>
+
+      <!-- Jadual Rekod Bulanan -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 transition-colors">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
@@ -486,7 +572,7 @@
                 <th class="p-2.5 font-bold text-right bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200">Kecil KS<br><span class="text-[10px] font-normal">(Baru / Guna)</span></th>
                 <th class="p-2.5 font-bold text-right">Hostel SCK<br><span class="text-[10px] font-normal">(Baru / Guna)</span></th>
                 <th class="p-2.5 font-bold text-right">R. Burung<br><span class="text-[10px] font-normal">(Baru / Guna)</span></th>
-                <th class="p-2.5 font-bold text-right bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200">Bersih SCK<br><span class="text-[10px] font-normal">(m³)</span></th>
+                <th class="p-2.5 font-bold text-right bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200">Bersih SCK<br><span class="text-[10px] font-normal">(m³ & Status)</span></th>
                 <th class="p-2.5 font-bold text-center">Foto</th>
                 <th class="p-2.5 font-bold text-center">Tindakan</th>
               </tr>
@@ -504,8 +590,8 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-sck-accent dark:text-sky-400">Sedia Untuk Cetakan & Simpan PDF</span>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">Eksport 2 Laporan Saiz A4 Dalam Satu Masa</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih jenis laporan di bawah dan tekan butang Cetak / Simpan PDF (pada iPhone/iPad: tekan Share &rarr; Print &rarr; Save to Files).</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">Eksport 2 Laporan Saiz A4 (Rumusan Besar & Graf Kebocoran)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bahagian <strong>RUMUSAN EKSEKUTIF (SUMMARY)</strong> dan <strong>GRAF PEMANTAUAN KEBOCORAN</strong> dibesarkan & ditebalkan supaya jelas dibaca semasa print.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -517,7 +603,7 @@
               <span>Cetak / PDF Kedua-dua Laporan (A4)</span>
             </button>
             <button onclick="printReports('sheet1')" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 transition">
-              Laporan 1 Sahaja (Jadual)
+              Laporan 1 Sahaja (Jadual & Summary)
             </button>
             <button onclick="printReports('sheet2')" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 transition">
               Laporan 2 Sahaja (Gambar)
@@ -535,7 +621,7 @@
           </div>
           <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>Disediakan oleh:</span>
-            <input type="text" id="prepared-by-input" value="Penyelia Fasiliti SCK" oninput="renderA4Reports()" class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white w-48" />
+            <input type="text" id="prepared-by-input" value="Nordin — Penyelia Fasiliti SCK" oninput="renderA4Reports()" class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white w-56" />
           </div>
         </div>
       </div>
@@ -586,7 +672,7 @@
     </div>
   </div>
 
-  <!-- MODAL PENGESAHAN PADAM REKOD (MENGGANTIKAN CONFIRM() BROWSER) -->
+  <!-- MODAL PENGESAHAN PADAM REKOD -->
   <div id="delete-confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-center">
       <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 flex items-center justify-center mx-auto mb-3">
@@ -641,7 +727,6 @@
       getDownloadURL
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-    // Konfigurasi Firebase SCK WaterLog (sck-waterlog)
     const firebaseConfig = {
       apiKey: ["AIzaSyB5kOAzEG8", "_zR0wtdwbLz7yzv", "_7nThGz7E"].join(""),
       authDomain: "sck-waterlog.firebaseapp.com",
@@ -759,15 +844,19 @@
     const THEME_KEY = 'sck_waterlog_theme';
     const GUEST_DISMISSED_KEY = 'sck_waterlog_guest_mode';
     const SCOPE_KEY = 'sck_waterlog_sync_scope';
+    const CUSTOM_THRESHOLD_KEY = 'sck_waterlog_custom_threshold';
 
     let records = [];
     let selectedMonthKey = '2026-11';
     let currentFormPhotos = {};
     let currentUser = null;
-    let syncScope = localStorage.getItem(SCOPE_KEY) || 'personal'; // 'personal' (users/{uid}/sck_waterlog) atau 'shared' (water_records)
+    let syncScope = localStorage.getItem(SCOPE_KEY) || 'personal';
     let firestoreUnsubscribe = null;
     let isGuestOfflineMode = false;
     let pendingDeleteDate = null;
+    let customLeakThreshold = localStorage.getItem(CUSTOM_THRESHOLD_KEY)
+      ? parseFloat(localStorage.getItem(CUSTOM_THRESHOLD_KEY))
+      : null;
 
     // -----------------------------------------------------------------------
     // 2. PENGURUSAN TEMA GELAP / CERAH (DARK MODE)
@@ -902,7 +991,6 @@
         console.warn('Info Google Sign-In:', error.code);
 
         if (error.code === 'auth/popup-blocked') {
-          // Jika popup disekat (contohnya dalam Safari iOS / iframe preview), tukar automatik ke Redirect
           btnText.textContent = 'Mengalihkan ke Google...';
           showToast('Popup disekat pelayar. Mengalihkan ke halaman log masuk Google...', 'info');
           try {
@@ -920,7 +1008,7 @@
         } else if (error.code === 'auth/unauthorized-domain') {
           errBox.classList.remove('hidden');
           errTitle.textContent = 'Domain Pratonton Belum Didaftarkan';
-          errMsg.textContent = 'Domain pratonton sandbox ini belum disenaraikan dalam Firebase Console (Authorized Domains). Anda boleh terus gunakan butang "Mod Tetamu / Luar Talian" di bawah untuk menguji semua fungsi!';
+          errMsg.textContent = 'Domain pratonton sandbox ini belum disenaraikan dalam Firebase Console (Authorized Domains). Anda boleh terus gunakan butang "Mod Tetamu / Luar Talian" di bawah!';
         } else {
           errBox.classList.remove('hidden');
           errTitle.textContent = 'Log Masuk Tidak Berjaya';
@@ -987,7 +1075,7 @@
         const firstName = displayName.split(' ')[0];
         const avatarUrl = currentUser.photoURL || '';
 
-        if (prepInput && (prepInput.value === 'Penyelia Fasiliti SCK' || !prepInput.value)) {
+        if (prepInput && (prepInput.value === 'Nordin — Penyelia Fasiliti SCK' || !prepInput.value)) {
           prepInput.value = displayName;
         }
 
@@ -1129,7 +1217,201 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6. UTILITI TARIKH, HARI ISNIN & AWAL BULAN
+    // 6. ANALISIS PURATA PENGGUNAAN NORMAL & PENGESAN KEBOCORAN AIR
+    // -----------------------------------------------------------------------
+    function analyzeLeakMetrics(monthKey) {
+      const monthRecs = getMonthRecords(monthKey);
+      // Ambil semua rekod keseluruhan untuk purata rujukan jika bulan semasa hanya ada 1 rekod
+      const allSorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
+      const basePool = monthRecs.length >= 2 ? monthRecs : (allSorted.length > 0 ? allSorted : monthRecs);
+
+      const poolUsages = basePool.map(r => computeRecordUsage(r).sck_bersih);
+      const validPositive = poolUsages.filter(v => v > 0);
+      const rawAvg = validPositive.length > 0
+        ? Math.round(validPositive.reduce((acc, v) => acc + v, 0) / validPositive.length)
+        : 280;
+
+      // Had Amaran: sama ada nilai tersuai pengguna ATAU +25% melebihi purata normal (minimum +30 m³ penampan)
+      const autoThreshold = Math.max(rawAvg + 30, Math.round(rawAvg * 1.25));
+      const activeThreshold = (customLeakThreshold && customLeakThreshold > 0) ? customLeakThreshold : autoThreshold;
+
+      const sessionPoints = monthRecs.map(r => {
+        const u = computeRecordUsage(r);
+        const val = u.sck_bersih;
+        const isHigh = val > activeThreshold;
+        const excess = isHigh ? (val - activeThreshold) : 0;
+        const pctAboveAvg = rawAvg > 0 ? Math.round(((val - rawAvg) / rawAvg) * 100) : 0;
+        return {
+          date: r.date,
+          shortDate: formatDateMY(r.date).slice(0, 5),
+          dayName: getDayNameMY(r.date),
+          sckUsage: val,
+          bombaUsage: u.bomba,
+          ksUsage: u.kilang_sebelah,
+          isHigh,
+          excess,
+          pctAboveAvg
+        };
+      });
+
+      const highSessions = sessionPoints.filter(p => p.isHigh);
+
+      return {
+        normalAvg: rawAvg,
+        autoThreshold,
+        activeThreshold,
+        isCustomThreshold: !!(customLeakThreshold && customLeakThreshold > 0),
+        sessionPoints,
+        highSessions,
+        hasLeakAlert: highSessions.length > 0
+      };
+    }
+
+    function handleThresholdInputChange(val) {
+      const num = parseFloat(val);
+      if (!val || isNaN(num) || num <= 0) {
+        customLeakThreshold = null;
+        localStorage.removeItem(CUSTOM_THRESHOLD_KEY);
+      } else {
+        customLeakThreshold = num;
+        localStorage.setItem(CUSTOM_THRESHOLD_KEY, String(num));
+      }
+      renderMonthlyTable();
+      renderA4Reports();
+      recalculateLiveForm();
+    }
+
+    function resetAutoThreshold() {
+      customLeakThreshold = null;
+      localStorage.removeItem(CUSTOM_THRESHOLD_KEY);
+      const inp = document.getElementById('custom-threshold-input');
+      if (inp) inp.value = '';
+      renderMonthlyTable();
+      renderA4Reports();
+      recalculateLiveForm();
+      showToast('Had amaran kebocoran ditetapkan semula ke mod Automatik (+25%).', 'info');
+    }
+
+    /**
+     * Menjana Graf Palang SVG Tulen (Crisp Vector untuk Web & Cetakan A4)
+     */
+    function buildLeakBarChartSVG(metrics, options = { compact: false }) {
+      const { normalAvg, activeThreshold, sessionPoints } = metrics;
+      const isCompact = options.compact;
+
+      if (sessionPoints.length === 0) {
+        return `
+          <div class="p-6 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-500">
+            Tiada data sesi bacaan untuk dipaparkan dalam graf bagi bulan ini.
+          </div>
+        `;
+      }
+
+      const svgW = isCompact ? 540 : 760;
+      const svgH = isCompact ? 148 : 230;
+      const padLeft = isCompact ? 42 : 52;
+      const padRight = isCompact ? 24 : 30;
+      const padTop = isCompact ? 24 : 30;
+      const padBottom = isCompact ? 28 : 38;
+
+      const plotW = svgW - padLeft - padRight;
+      const plotH = svgH - padTop - padBottom;
+
+      const maxBarVal = Math.max(
+        activeThreshold * 1.18,
+        normalAvg * 1.25,
+        ...sessionPoints.map(p => p.sckUsage * 1.15),
+        100
+      );
+
+      const yOf = (val) => padTop + plotH - (val / maxBarVal) * plotH;
+      const yZero = padTop + plotH;
+      const yAvg = yOf(normalAvg);
+      const yThresh = yOf(activeThreshold);
+
+      // Garis grid mendatar
+      const gridSteps = 4;
+      let gridHTML = '';
+      for (let i = 0; i <= gridSteps; i++) {
+        const val = Math.round((maxBarVal / gridSteps) * i);
+        const y = yOf(val);
+        gridHTML += `
+          <line x1="${padLeft}" y1="${y}" x2="${svgW - padRight}" y2="${y}" stroke="#CBD5E1" stroke-width="0.8" />
+          <text x="${padLeft - 6}" y="${y + 3}" text-anchor="end" font-size="${isCompact ? 8.5 : 10}" font-weight="700" fill="#475569">${val}</text>
+        `;
+      }
+
+      // Palang (Bars) bagi setiap tarikh rekod
+      const count = sessionPoints.length;
+      const slotW = plotW / Math.max(count, 1);
+      const barW = Math.min(isCompact ? 44 : 68, Math.max(22, slotW * 0.52));
+
+      let barsHTML = '';
+      sessionPoints.forEach((pt, idx) => {
+        const cx = padLeft + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+        const by = yOf(pt.sckUsage);
+        const bh = Math.max(3, yZero - by);
+
+        const fillColor = pt.isHigh ? '#DC2626' : '#10B981';
+        const strokeColor = pt.isHigh ? '#991B1B' : '#047857';
+        const valTextColor = pt.isHigh ? '#B91C1C' : '#065F46';
+
+        barsHTML += `
+          <g>
+            <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="${fillColor}" stroke="${strokeColor}" stroke-width="1.2" />
+            <text x="${cx}" y="${by - 5}" text-anchor="middle" font-size="${isCompact ? 9.5 : 11.5}" font-weight="900" fill="${valTextColor}">
+              ${pt.sckUsage} m³${pt.isHigh ? ' ⚠' : ''}
+            </text>
+            <text x="${cx}" y="${yZero + (isCompact ? 12 : 15)}" text-anchor="middle" font-size="${isCompact ? 8.5 : 10.5}" font-weight="800" fill="#0F172A">
+              ${pt.shortDate}
+            </text>
+            ${!isCompact ? `
+              <text x="${cx}" y="${yZero + 28}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">
+                ${pt.dayName}
+              </text>
+            ` : ''}
+          </g>
+        `;
+      });
+
+      return `
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto block select-none" role="img" aria-label="Graf Pemantauan Kebocoran Air SCK">
+            <!-- Latar Plot -->
+            <rect x="${padLeft}" y="${padTop}" width="${plotW}" height="${plotH}" fill="#F8FAFC" rx="4" />
+            ${gridHTML}
+
+            <!-- Zon Amaran Atas Had -->
+            <rect x="${padLeft}" y="${padTop}" width="${plotW}" height="${Math.max(0, yThresh - padTop)}" fill="rgba(225, 29, 72, 0.06)" />
+
+            <!-- Palang Data -->
+            ${barsHTML}
+
+            <!-- Garis Purata Penggunaan Normal (Biru Putus-putus) -->
+            <line x1="${padLeft}" y1="${yAvg}" x2="${svgW - padRight}" y2="${yAvg}" stroke="#0284C7" stroke-width="2" stroke-dasharray="5,4" />
+            <rect x="${padLeft + 4}" y="${yAvg - (isCompact ? 11 : 13)}" width="${isCompact ? 112 : 138}" height="${isCompact ? 12 : 14}" rx="3" fill="#0284C7" />
+            <text x="${padLeft + 8}" y="${yAvg - (isCompact ? 2.5 : 3)}" font-size="${isCompact ? 7.5 : 9}" font-weight="800" fill="#FFFFFF">
+              PURATA NORMAL: ${normalAvg} m³
+            </text>
+
+            <!-- Garis Had Amaran Kebocoran (Merah Putus-putus) -->
+            <line x1="${padLeft}" y1="${yThresh}" x2="${svgW - padRight}" y2="${yThresh}" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,3" />
+            <rect x="${svgW - padRight - (isCompact ? 122 : 148)}" y="${yThresh - (isCompact ? 11 : 13)}" width="${isCompact ? 118 : 144}" height="${isCompact ? 12 : 14}" rx="3" fill="#DC2626" />
+            <text x="${svgW - padRight - (isCompact ? 118 : 144)}" y="${yThresh - (isCompact ? 2.5 : 3)}" font-size="${isCompact ? 7.5 : 9}" font-weight="800" fill="#FFFFFF">
+              HAD AMARAN: ${activeThreshold} m³
+            </text>
+
+            <!-- Paksi Utama -->
+            <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${yZero}" stroke="#334155" stroke-width="1.4" />
+            <line x1="${padLeft}" y1="${yZero}" x2="${svgW - padRight}" y2="${yZero}" stroke="#334155" stroke-width="1.4" />
+          </svg>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. UTILITI TARIKH, HARI ISNIN & AWAL BULAN
     // -----------------------------------------------------------------------
     function getTodayISO() {
       const now = new Date();
@@ -1185,7 +1467,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 7. WIDGET PERINGATAN PINTAR
+    // 8. WIDGET PERINGATAN PINTAR
     // -----------------------------------------------------------------------
     function renderSmartReminder() {
       const today = new Date();
@@ -1254,7 +1536,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 8. PEMILIH BULAN & NAVIGASI TAB
+    // 9. PEMILIH BULAN & NAVIGASI TAB
     // -----------------------------------------------------------------------
     function populateMonthSelector() {
       const select = document.getElementById('month-selector');
@@ -1301,7 +1583,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 9. TAB 1: BORANG INPUT 5 METER & MUAT NAIK GAMBAR KE FIREBASE STORAGE
+    // 10. TAB 1: BORANG INPUT 5 METER & SEMAKAN KEBOCORAN LANGSUNG
     // -----------------------------------------------------------------------
     function renderMeterInputCards() {
       const container = document.getElementById('meters-input-container');
@@ -1449,10 +1731,35 @@
       const ksSmallUsage = usages.kecil_ks || 0;
       const sckNetUsage = Math.max(0, bombaUsage - ksUsage);
 
+      const metrics = analyzeLeakMetrics(selectedMonthKey);
+      const isAbnormalHigh = sckNetUsage > metrics.activeThreshold;
+
       document.getElementById('live-bomba-usage').innerHTML = `${bombaUsage.toLocaleString()} <span class="text-xs font-normal text-sky-200">m³</span>`;
       document.getElementById('live-ks-usage').innerHTML = `${ksUsage.toLocaleString()} <span class="text-xs font-normal text-amber-200">m³</span>`;
       document.getElementById('live-ks-small-note').textContent = `Meter Kecil KS: ${ksSmallUsage.toLocaleString()} m³`;
-      document.getElementById('live-sck-usage').innerHTML = `${sckNetUsage.toLocaleString()} <span class="text-xs font-normal text-emerald-200">m³</span>`;
+      document.getElementById('live-sck-usage').innerHTML = `${sckNetUsage.toLocaleString()} <span class="text-xs font-normal ${isAbnormalHigh ? 'text-rose-200' : 'text-emerald-200'}">m³</span>`;
+      document.getElementById('live-sck-avg-note').textContent = `Purata Normal: ${metrics.normalAvg} m³ | Had Amaran: ${metrics.activeThreshold} m³`;
+
+      const sckCard = document.getElementById('live-sck-card');
+      const statusPill = document.getElementById('live-sck-status-pill');
+      const sckUsageText = document.getElementById('live-sck-usage');
+      const alertBanner = document.getElementById('live-leak-alert-banner');
+      const alertText = document.getElementById('live-leak-alert-text');
+
+      if (isAbnormalHigh) {
+        sckCard.className = 'bg-rose-600/35 border-2 border-rose-400 rounded-xl p-3.5 transition-colors';
+        statusPill.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500 text-white animate-pulse';
+        statusPill.textContent = '⚠ SYAK BOCOR';
+        sckUsageText.className = 'text-2xl font-extrabold text-rose-300 mt-1';
+        alertBanner.classList.remove('hidden');
+        alertText.textContent = `Penggunaan Bersih SCK (${sckNetUsage.toLocaleString()} m³) melebihi had amaran (${metrics.activeThreshold.toLocaleString()} m³) sebanyak +${(sckNetUsage - metrics.activeThreshold).toLocaleString()} m³. Sila periksa paip bawah tanah, tangki utama & sambungan!`;
+      } else {
+        sckCard.className = 'bg-emerald-500/25 border border-emerald-300/40 rounded-xl p-3.5 transition-colors';
+        statusPill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200';
+        statusPill.textContent = '✓ NORMAL';
+        sckUsageText.className = 'text-2xl font-extrabold text-emerald-300 mt-1';
+        alertBanner.classList.add('hidden');
+      }
     }
 
     function handlePhotoUpload(event, meterId) {
@@ -1534,7 +1841,6 @@
           const newVal = newRaw === '' ? oldVal : (parseFloat(newRaw) || 0);
           let photoFinalUrl = currentFormPhotos[m.id] || '';
 
-          // Jika gambar berformat Base64 dan user log masuk Google, muat naik ke Firebase Storage
           if (photoFinalUrl.startsWith('data:image') && currentUser) {
             try {
               const ownerPrefix = syncScope === 'personal' ? currentUser.uid : 'shared_sck';
@@ -1564,7 +1870,6 @@
           readings: readingsObj
         };
 
-        // Kemas kini senarai tempatan segera supaya sentiasa responsif
         const existingIdx = records.findIndex(r => r.date === isoDate);
         if (existingIdx >= 0) {
           records[existingIdx] = newRecord;
@@ -1574,7 +1879,6 @@
         }
         saveLocalRecordsCache();
 
-        // Simpan ke Cloud Firestore jika log masuk / sambungan tersedia
         try {
           const colRef = getActiveCollectionRef();
           await setDoc(doc(colRef, isoDate), newRecord);
@@ -1602,7 +1906,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 10. TAB 2: JADUAL BULANAN & RINGKASAN ANALISIS
+    // 11. TAB 2: JADUAL BULANAN, GRAF KEBOCORAN & RINGKASAN ANALISIS
     // -----------------------------------------------------------------------
     function getMonthRecords(monthKey) {
       return records
@@ -1629,6 +1933,8 @@
       document.getElementById('table-month-title').textContent = `Jadual Rekod Bacaan Air — ${monthTitle}`;
 
       const monthRecs = getMonthRecords(selectedMonthKey);
+      const metrics = analyzeLeakMetrics(selectedMonthKey);
+
       let totalBomba = 0, totalBesarKS = 0, totalKecilKS = 0, totalHostel = 0, totalBurung = 0, totalSCK = 0;
 
       monthRecs.forEach(r => {
@@ -1655,15 +1961,58 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 p-3.5 shadow-sm">
           <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">Penggunaan Bersih SCK</div>
           <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-300 mt-1">${totalSCK.toLocaleString()} <span class="text-xs font-normal text-slate-500">m³</span></div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Bomba - Kilang Sebelah</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Purata: ${metrics.normalAvg.toLocaleString()} m³ / sesi</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">Hostel & R. Burung</div>
-          <div class="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-white mt-1">${totalHostel.toLocaleString()} / ${totalBurung.toLocaleString()} <span class="text-xs font-normal text-slate-500">m³</span></div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Hostel SCK / Rumah Burung</div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border ${metrics.hasLeakAlert ? 'border-rose-400 bg-rose-50/60 dark:bg-rose-950/30' : 'border-slate-200 dark:border-slate-800'} p-3.5 shadow-sm">
+          <div class="text-[11px] font-bold ${metrics.hasLeakAlert ? 'text-rose-700 dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'} uppercase">Status Kebocoran Air</div>
+          <div class="text-base sm:text-lg font-black ${metrics.hasLeakAlert ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} mt-1">
+            ${metrics.hasLeakAlert ? `⚠ ${metrics.highSessions.length} SESI TINGGI` : '✓ PARAS NORMAL'}
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Had Amaran: ${metrics.activeThreshold.toLocaleString()} m³/sesi</div>
         </div>
       `;
 
+      // Kemas kini bahagian Graf Kebocoran Air dalam Tab 2
+      const threshInput = document.getElementById('custom-threshold-input');
+      if (threshInput && document.activeElement !== threshInput) {
+        threshInput.value = metrics.isCustomThreshold ? metrics.activeThreshold : '';
+        threshInput.placeholder = `Auto (${metrics.autoThreshold})`;
+      }
+
+      const overallBadge = document.getElementById('chart-overall-badge');
+      const leakWarnBox = document.getElementById('chart-leak-warning-box');
+      if (metrics.hasLeakAlert) {
+        overallBadge.className = 'text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-600 text-white animate-pulse';
+        overallBadge.textContent = `⚠ AMARAN: ${metrics.highSessions.length} BACAAN MELANGKAUI NORMAL`;
+
+        const listStr = metrics.highSessions
+          .map(s => `<strong>${formatDateMY(s.date)}</strong> (${s.sckUsage} m³, lebih +${s.excess} m³ daripada had ${metrics.activeThreshold} m³)`)
+          .join('; ');
+        leakWarnBox.classList.remove('hidden');
+        leakWarnBox.innerHTML = `
+          <div class="flex items-start gap-2.5 text-xs sm:text-sm">
+            <span class="text-lg leading-none">🚨</span>
+            <div>
+              <div class="font-black uppercase tracking-wide text-rose-800 dark:text-rose-200">
+                KEMUNGKINAN KEBOCORAN AIR DIKESAN!
+              </div>
+              <p class="mt-0.5">
+                Bacaan melangkaui purata normal (${metrics.normalAvg} m³/sesi) pada tarikh: ${listStr}. Sila jalankan pemeriksaan paip utama & tangki SCK.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        overallBadge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300';
+        overallBadge.textContent = '✓ Status: Penggunaan Normal';
+        leakWarnBox.classList.add('hidden');
+      }
+
+      document.getElementById('leak-chart-container').innerHTML = buildLeakBarChartSVG(metrics, { compact: false });
+      document.getElementById('chart-stats-footer').textContent =
+        `Purata Normal: ${metrics.normalAvg} m³/sesi • Had Amaran: ${metrics.activeThreshold} m³/sesi (${metrics.isCustomThreshold ? 'Tetapan Manual' : 'Auto +25%'})`;
+
+      // Kemas kini Jadual Bulanan
       const tbody = document.getElementById('monthly-records-tbody');
       if (monthRecs.length === 0) {
         tbody.innerHTML = `
@@ -1680,9 +2029,10 @@
         const u = computeRecordUsage(r);
         const dayName = getDayNameMY(r.date);
         const photoCount = METERS.filter(m => r.readings[m.id] && r.readings[m.id].photo).length;
+        const isHighLeak = u.sck_bersih > metrics.activeThreshold;
 
         return `
-          <tr class="hover:bg-sky-50/50 dark:hover:bg-slate-800/60 transition">
+          <tr class="${isHighLeak ? 'bg-rose-50/70 dark:bg-rose-950/30' : 'hover:bg-sky-50/50 dark:hover:bg-slate-800/60'} transition">
             <td class="p-2.5 font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
               ${formatDateMY(r.date)}
               <span class="block text-[11px] font-semibold ${dayName === 'Isnin' ? 'text-sck-accent dark:text-sky-400' : 'text-slate-400'}">${dayName}</span>
@@ -1713,8 +2063,11 @@
               <div class="font-semibold text-slate-700 dark:text-slate-300">${r.readings.rumah_burung.new}</div>
               <div class="text-[11px] text-slate-500">+${u.rumah_burung}</div>
             </td>
-            <td class="p-2.5 text-right bg-emerald-50/60 dark:bg-emerald-950/25 font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
-              +${u.sck_bersih}
+            <td class="p-2.5 text-right ${isHighLeak ? 'bg-rose-100/90 dark:bg-rose-950/60' : 'bg-emerald-50/60 dark:bg-emerald-950/25'} font-mono">
+              <div class="font-black ${isHighLeak ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-400'}">+${u.sck_bersih}</div>
+              ${isHighLeak
+                ? '<span class="inline-block text-[9px] font-black bg-rose-600 text-white px-1.5 py-0.2 rounded uppercase">⚠ Tinggi</span>'
+                : '<span class="inline-block text-[9px] font-bold text-emerald-700 dark:text-emerald-400">Normal</span>'}
             </td>
             <td class="p-2.5 text-center">
               <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${photoCount > 0 ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">
@@ -1768,7 +2121,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 11. TAB 3: PENJANAAN 2 LAPORAN SAIZ A4 (LANDSCAPE & PORTRAIT)
+    // 12. TAB 3: PENJANAAN 2 LAPORAN SAIZ A4 (RUMUSAN BESAR & BOLD + GRAF)
     // -----------------------------------------------------------------------
     function renderA4Reports() {
       const [yearStr, monthStr] = selectedMonthKey.split('-');
@@ -1777,7 +2130,8 @@
       const monthName = `${NAMA_BULAN_MS[monthIdx]} ${year}`;
       const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
       const monthRecs = getMonthRecords(selectedMonthKey);
-      const preparedBy = document.getElementById('prepared-by-input').value || 'Penyelia Fasiliti SCK';
+      const metrics = analyzeLeakMetrics(selectedMonthKey);
+      const preparedBy = document.getElementById('prepared-by-input').value || 'Nordin — Penyelia Fasiliti SCK';
 
       const recByDay = {};
       monthRecs.forEach(r => {
@@ -1813,8 +2167,10 @@
         if (rec) {
           const u = computeRecordUsage(rec);
           const rb = rec.readings;
+          const isHighSpike = u.sck_bersih > metrics.activeThreshold;
+
           rowsHTML += `
-            <tr class="${rowBg} font-medium text-slate-900">
+            <tr class="${isHighSpike ? 'bg-rose-100/80' : rowBg} font-medium text-slate-900">
               <td class="font-bold whitespace-nowrap">${formatDateMY(iso)}</td>
               <td class="text-left pl-1.5 font-semibold">${NAMA_HARI_MS[dow]}${rec.isMonthly ? ' ★' : ''}</td>
               <td>${rb.bomba.old}</td>
@@ -1833,7 +2189,7 @@
               <td>${rb.rumah_burung.new}</td>
               <td class="font-bold">${u.rumah_burung}</td>
               <td class="font-bold bg-amber-50">${u.kilang_sebelah}</td>
-              <td class="font-extrabold bg-emerald-100/80 text-emerald-950">${u.sck_bersih}</td>
+              <td class="font-black ${isHighSpike ? 'bg-rose-600 text-white' : 'bg-emerald-100/90 text-emerald-950'}">${u.sck_bersih}${isHighSpike ? ' ⚠' : ''}</td>
             </tr>
           `;
         } else {
@@ -1852,27 +2208,30 @@
         }
       }
 
+      const compactChartSVG = buildLeakBarChartSVG(metrics, { compact: true });
+      const leakAlertDatesPrint = metrics.highSessions.map(s => `${formatDateMY(s.date)} (${s.sckUsage} m³)`).join(', ');
+
       document.getElementById('a4-report-1').innerHTML = `
-        <div class="flex items-center justify-between border-b-2 border-slate-800 pb-2 mb-2">
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-1.5 mb-1.5">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-lg bg-sck-primary text-white font-extrabold text-xs flex items-center justify-center">SCK</div>
+            <div class="w-9 h-9 rounded-lg bg-sck-primary text-white font-black text-xs flex items-center justify-center">SCK</div>
             <div>
-              <h1 class="text-sm font-extrabold tracking-tight text-slate-900 uppercase">Rekod Bacaan Meter Air Bulanan — SCK Kuantan</h1>
-              <p class="text-[10px] text-slate-600">Lokasi: Jalan Kampung Bukit Palas, 26080 Kuantan, Pahang Darul Makmur</p>
+              <h1 class="text-sm font-black tracking-tight text-slate-900 uppercase">Rekod Bacaan Meter & Pemantauan Kebocoran Air — SCK Kuantan</h1>
+              <p class="text-[9.5px] font-semibold text-slate-700">SCK Wooden Industries Sdn Bhd &bull; Jalan Kampung Bukit Palas, 26080 Kuantan, Pahang</p>
             </div>
           </div>
-          <table class="text-[9px] border border-slate-700 border-collapse text-slate-900">
+          <table class="text-[9.5px] border-2 border-slate-800 border-collapse text-slate-900">
             <tr>
-              <td class="border border-slate-700 px-2 py-0.5 font-bold bg-slate-100">BULAN</td>
-              <td class="border border-slate-700 px-2 py-0.5 font-extrabold text-sck-primary">${monthName}</td>
-              <td class="border border-slate-700 px-2 py-0.5 font-bold bg-slate-100">REV.</td>
-              <td class="border border-slate-700 px-2 py-0.5">0</td>
+              <td class="border border-slate-700 px-2 py-0.5 font-extrabold bg-slate-100">BULAN</td>
+              <td class="border border-slate-700 px-2.5 py-0.5 font-black text-sck-primary">${monthName}</td>
+              <td class="border border-slate-700 px-2 py-0.5 font-extrabold bg-slate-100">REV.</td>
+              <td class="border border-slate-700 px-2 py-0.5 font-bold">01</td>
             </tr>
             <tr>
-              <td class="border border-slate-700 px-2 py-0.5 font-bold bg-slate-100">TARIKH CETAK</td>
-              <td class="border border-slate-700 px-2 py-0.5">${formatDateMY(getTodayISO())}</td>
-              <td class="border border-slate-700 px-2 py-0.5 font-bold bg-slate-100">PAGE</td>
-              <td class="border border-slate-700 px-2 py-0.5">1 of 2</td>
+              <td class="border border-slate-700 px-2 py-0.5 font-extrabold bg-slate-100">TARIKH CETAK</td>
+              <td class="border border-slate-700 px-2.5 py-0.5 font-bold">${formatDateMY(getTodayISO())}</td>
+              <td class="border border-slate-700 px-2 py-0.5 font-extrabold bg-slate-100">HALAMAN</td>
+              <td class="border border-slate-700 px-2 py-0.5 font-bold">1 of 2</td>
             </tr>
           </table>
         </div>
@@ -1887,7 +2246,7 @@
               <th colspan="3" class="bg-orange-200 text-orange-950">METER KECIL KILANG SEBELAH<br><span class="text-[7px] font-normal">GKM21E0198A</span></th>
               <th colspan="3" class="bg-indigo-200 text-indigo-950">HOSTEL SCK<br><span class="text-[7px] font-normal">GKM26A025096A</span></th>
               <th colspan="3" class="bg-teal-200 text-teal-950">RUMAH BURUNG TAN SRI<br><span class="text-[7px] font-normal">GKM24B00981A</span></th>
-              <th colspan="2" class="bg-emerald-200 text-emerald-950">RUMUSAN PENGGUNAAN (m³)</th>
+              <th colspan="2" class="bg-emerald-200 text-emerald-950">PENGGUNAAN (m³)</th>
             </tr>
             <tr class="bg-slate-100 text-[8px]">
               <th>LAMA</th><th>BARU</th><th class="bg-sky-100">JUM</th>
@@ -1901,8 +2260,9 @@
           </thead>
           <tbody>
             ${rowsHTML}
-            <tr class="bg-slate-200 font-extrabold text-[9.5px] text-slate-900">
-              <td colspan="2" class="text-right pr-2">JUMLAH BULAN ${monthName} (m³)</td>
+            <!-- BARIS JUMLAH BAWAH JADUAL — DIBESARKAN & DITEBALKAN -->
+            <tr class="summary-total-row bg-slate-200 text-slate-950">
+              <td colspan="2" class="text-right pr-2 uppercase">JUMLAH BULAN ${monthName} (m³)</td>
               <td colspan="2" class="bg-slate-100"></td>
               <td class="bg-sky-200 text-sky-950">${sumBomba.toLocaleString()}</td>
               <td colspan="2" class="bg-slate-100"></td>
@@ -1919,23 +2279,86 @@
           </tbody>
         </table>
 
-        <div class="mt-2.5 flex items-end justify-between text-[9px] text-slate-700">
-          <div>
-            <p><strong>Nota:</strong> ★ menandakan rekod Awal Bulan (1hb / 2hb hari bekerja). Formula SCK Bersih = Jumlah Meter Bomba SCK &minus; Jumlah Meter Besar Kilang Sebelah.</p>
+        <!-- KOTAK RUMUSAN EKSEKUTIF (SUMMARY) & GRAF KEBOCORAN — JELAS, BESAR & BOLD SEMASA PRINT -->
+        <div class="mt-2.5 grid grid-cols-12 gap-2.5 items-stretch">
+          <!-- Kiri (7/12): Kotak Rumusan Eksekutif Besar & Bold -->
+          <div class="col-span-7 border-2 border-slate-900 rounded-lg p-2.5 bg-slate-50 flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b-2 border-slate-800 pb-1 mb-2">
+              <span class="text-[11px] font-black uppercase tracking-wider text-slate-950">
+                RUMUSAN EKSEKUTIF PENGGUNAAN AIR (SUMMARY — ${monthName})
+              </span>
+              <span class="text-[9.5px] font-extrabold text-slate-700">${monthRecs.length} SESI REKOD</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="border-2 border-sky-800 bg-sky-50 rounded-md p-2 text-center">
+                <div class="text-[8.5px] font-extrabold uppercase text-sky-950">1. JUMLAH BOMBA SCK</div>
+                <div class="text-[16px] leading-tight font-black text-sky-950 mt-0.5">${sumBomba.toLocaleString()} m³</div>
+                <div class="text-[8px] font-bold text-sky-800">Meter Induk</div>
+              </div>
+
+              <div class="border-2 border-amber-700 bg-amber-50 rounded-md p-2 text-center">
+                <div class="text-[8.5px] font-extrabold uppercase text-amber-950">2. TOLAK KILANG SEBELAH</div>
+                <div class="text-[16px] leading-tight font-black text-amber-950 mt-0.5">${sumBesarKS.toLocaleString()} m³</div>
+                <div class="text-[8px] font-bold text-amber-800">Kecil KS: ${sumKecilKS.toLocaleString()} m³</div>
+              </div>
+
+              <div class="border-2 border-emerald-900 bg-emerald-100 rounded-md p-2 text-center">
+                <div class="text-[8.5px] font-black uppercase text-emerald-950">3. BERSIH SCK (BIL)</div>
+                <div class="text-[17px] leading-tight font-black text-emerald-950 mt-0.5">${sumSCK.toLocaleString()} m³</div>
+                <div class="text-[8px] font-extrabold text-emerald-900">Bomba &minus; Kilang Sebelah</div>
+              </div>
+            </div>
+
+            <!-- Baris Status Kebocoran Air yang Sangat Jelas & Bold -->
+            <div class="mt-2 p-2 rounded-md border-2 ${metrics.hasLeakAlert ? 'border-rose-800 bg-rose-100 text-rose-950' : 'border-slate-800 bg-white text-slate-950'} flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[9px] font-extrabold uppercase text-slate-700">
+                  PURATA NORMAL: <span class="text-[11px] font-black text-slate-950">${metrics.normalAvg} m³/sesi</span> &bull;
+                  HAD AMARAN: <span class="text-[11px] font-black text-slate-950">${metrics.activeThreshold} m³/sesi</span>
+                </div>
+                <div class="text-[10.5px] font-black uppercase mt-0.5 ${metrics.hasLeakAlert ? 'text-rose-900' : 'text-emerald-900'}">
+                  ${metrics.hasLeakAlert
+                    ? `⚠ AMARAN KEBOCORAN: BACAAN TINGGI PADA ${leakAlertDatesPrint}`
+                    : '✓ STATUS SISTEM PAIP: PENGGUNAAN NORMAL (TIADA KEBOCORAN DIKESAN)'}
+                </div>
+              </div>
+              <div class="text-right shrink-0 text-[9px] font-extrabold text-slate-800">
+                <div>Hostel: <span class="font-black text-[10.5px]">${sumHostel} m³</span></div>
+                <div>R.Burung: <span class="font-black text-[10.5px]">${sumBurung} m³</span></div>
+              </div>
+            </div>
           </div>
-          <div class="flex gap-8 pt-4">
+
+          <!-- Kanan (5/12): Graf Pemantauan Kebocoran Air -->
+          <div class="col-span-5 border-2 border-slate-900 rounded-lg p-2 bg-white flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-slate-400 pb-1 mb-1">
+              <span class="text-[9.5px] font-black uppercase text-slate-950">GRAF PEMANTAUAN KEBOCORAN (m³)</span>
+              <span class="text-[8px] font-extrabold text-slate-700">Hijau=Normal | Merah=Tinggi</span>
+            </div>
+            ${compactChartSVG}
+          </div>
+        </div>
+
+        <!-- Tandatangan Pengesahan -->
+        <div class="mt-2 flex items-end justify-between text-[9.5px] text-slate-900">
+          <div class="font-semibold">
+            <strong>Petunjuk:</strong> ★ = Rekod Awal Bulan (1hb/2hb kerja) &bull; ⚠ = Melebihi had amaran kebocoran (${metrics.activeThreshold} m³).
+          </div>
+          <div class="flex gap-8 pt-3">
             <div class="text-center">
-              <div class="w-40 border-b border-slate-700 mb-1"></div>
-              <div class="font-bold">Disediakan Oleh: ${preparedBy}</div>
+              <div class="w-44 border-b-2 border-slate-800 mb-0.5"></div>
+              <div class="font-extrabold">Disediakan Oleh: ${preparedBy}</div>
             </div>
             <div class="text-center">
-              <div class="w-40 border-b border-slate-700 mb-1"></div>
-              <div class="font-bold">Disahkan Oleh: Pengurusan SCK</div>
+              <div class="w-44 border-b-2 border-slate-800 mb-0.5"></div>
+              <div class="font-extrabold">Disahkan Oleh: Pengurusan SCK</div>
             </div>
           </div>
         </div>
       `;
 
+      // LAPORAN 2: BUKTI GAMBAR & RUMUSAN BESAR PER SESI
       const filterMode = document.getElementById('photo-report-filter').value;
       const targetRecs = filterMode === 'latest'
         ? (monthRecs.length > 0 ? [monthRecs[monthRecs.length - 1]] : [])
@@ -1944,13 +2367,14 @@
       let photoSectionsHTML = '';
       if (targetRecs.length === 0) {
         photoSectionsHTML = `
-          <div class="p-8 text-center border border-dashed border-slate-300 rounded-xl text-xs text-slate-500">
+          <div class="p-8 text-center border-2 border-dashed border-slate-400 rounded-xl text-xs font-bold text-slate-600">
             Tiada rekod bagi bulan ${monthName} untuk dipaparkan dalam laporan bergambar.
           </div>
         `;
       } else {
         photoSectionsHTML = targetRecs.map(rec => {
           const u = computeRecordUsage(rec);
+          const isHighSession = u.sck_bersih > metrics.activeThreshold;
           const jenisLabel = [
             rec.isWeekly ? 'REKOD MINGGUAN (ISNIN)' : '',
             rec.isMonthly ? 'REKOD AWAL BULAN (1HB/2HB)' : ''
@@ -1960,35 +2384,35 @@
             const item = rec.readings[m.id] || { old: 0, new: 0, photo: '' };
             const usageVal = u[m.id];
             return `
-              <div class="border border-slate-300 rounded-lg overflow-hidden flex flex-col bg-white">
-                <div class="bg-slate-100 px-2.5 py-1.5 border-b border-slate-300 flex items-center justify-between">
+              <div class="border-2 border-slate-400 rounded-lg overflow-hidden flex flex-col bg-white">
+                <div class="bg-slate-100 px-2.5 py-1.5 border-b border-slate-400 flex items-center justify-between">
                   <div>
-                    <div class="text-[9.5px] font-extrabold text-slate-900">${m.name}</div>
-                    <div class="text-[8px] text-slate-600">Siri: ${m.serial}</div>
+                    <div class="text-[10px] font-black text-slate-950">${m.name}</div>
+                    <div class="text-[8.5px] font-semibold text-slate-700">Siri: ${m.serial}</div>
                   </div>
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-900">+${usageVal} m³</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-sky-200 text-sky-950">+${usageVal} m³</span>
                 </div>
-                <div class="h-36 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-200">
+                <div class="h-36 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-300">
                   ${item.photo
                     ? `<img src="${item.photo}" alt="${m.name}" class="w-full h-full object-cover" />`
-                    : `<div class="text-center p-3 text-[9px] text-slate-400">
-                        <div class="font-bold">Tiada Foto Dilampirkan</div>
+                    : `<div class="text-center p-3 text-[9.5px] text-slate-500">
+                        <div class="font-extrabold">Tiada Foto Dilampirkan</div>
                         <div>Bacaan direkod secara manual</div>
                       </div>`
                   }
                 </div>
-                <div class="grid grid-cols-3 text-center text-[9px] py-1.5 bg-white text-slate-900">
-                  <div class="border-r border-slate-200">
-                    <span class="block text-[7.5px] text-slate-500">LAMA</span>
-                    <strong class="font-mono">${item.old}</strong>
+                <div class="grid grid-cols-3 text-center text-[10px] py-1.5 bg-white text-slate-950">
+                  <div class="border-r border-slate-300">
+                    <span class="block text-[8px] font-bold text-slate-600">LAMA</span>
+                    <strong class="font-mono font-extrabold">${item.old}</strong>
                   </div>
-                  <div class="border-r border-slate-200">
-                    <span class="block text-[7.5px] text-slate-500">BARU</span>
-                    <strong class="font-mono text-sck-primary">${item.new}</strong>
+                  <div class="border-r border-slate-300">
+                    <span class="block text-[8px] font-bold text-slate-600">BARU</span>
+                    <strong class="font-mono font-black text-sck-primary">${item.new}</strong>
                   </div>
                   <div>
-                    <span class="block text-[7.5px] text-slate-500">GUNA (m³)</span>
-                    <strong class="font-mono text-emerald-700">${usageVal}</strong>
+                    <span class="block text-[8px] font-bold text-slate-600">GUNA (m³)</span>
+                    <strong class="font-mono font-black text-emerald-800">${usageVal}</strong>
                   </div>
                 </div>
               </div>
@@ -1996,17 +2420,26 @@
           }).join('');
 
           return `
-            <div class="mb-5 border border-slate-400 rounded-xl p-3 bg-slate-50/40">
-              <div class="flex items-center justify-between border-b border-slate-300 pb-2 mb-2.5">
+            <div class="mb-5 border-2 border-slate-800 rounded-xl p-3 bg-slate-50/50">
+              <div class="flex items-center justify-between border-b-2 border-slate-800 pb-2 mb-3">
                 <div>
-                  <span class="inline-block text-[8.5px] font-extrabold bg-sck-primary text-white px-2 py-0.5 rounded uppercase">${jenisLabel}</span>
-                  <h2 class="text-xs font-extrabold text-slate-900 mt-1">Tarikh Bacaan: ${formatDateMY(rec.date)} (${getDayNameMY(rec.date)})</h2>
-                  ${rec.notes ? `<p class="text-[9px] text-slate-600">Catatan: ${rec.notes}</p>` : ''}
+                  <div class="flex items-center gap-2">
+                    <span class="inline-block text-[9px] font-black bg-sck-primary text-white px-2.5 py-0.5 rounded uppercase">${jenisLabel}</span>
+                    ${isHighSession
+                      ? '<span class="inline-block text-[9px] font-black bg-rose-600 text-white px-2.5 py-0.5 rounded uppercase">⚠ AMARAN: BACAAN TINGGI</span>'
+                      : '<span class="inline-block text-[9px] font-black bg-emerald-200 text-emerald-950 px-2.5 py-0.5 rounded uppercase">✓ PARAS NORMAL</span>'}
+                  </div>
+                  <h2 class="text-sm font-black text-slate-950 mt-1">Tarikh Bacaan: ${formatDateMY(rec.date)} (${getDayNameMY(rec.date)})</h2>
+                  ${rec.notes ? `<p class="text-[10px] font-semibold text-slate-700">Catatan: ${rec.notes}</p>` : ''}
                 </div>
-                <div class="text-right text-[9.5px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-900">
-                  <div>Bomba SCK: <strong>${u.bomba} m³</strong></div>
-                  <div>Kilang Sebelah: <strong class="text-amber-700">${u.kilang_sebelah} m³</strong></div>
-                  <div class="border-t border-slate-200 mt-0.5 pt-0.5 text-emerald-800 font-extrabold">SCK Bersih: ${u.sck_bersih} m³</div>
+
+                <!-- Kotak Rumusan Sesi yang Besar & Bold pada Laporan 2 -->
+                <div class="text-right text-[11px] bg-white border-2 border-slate-900 rounded-lg px-3.5 py-2 text-slate-950 shadow-sm">
+                  <div class="font-bold">Bomba SCK: <span class="font-black text-[12px]">${u.bomba.toLocaleString()} m³</span></div>
+                  <div class="font-bold">Kilang Sebelah: <span class="font-black text-[12px] text-amber-800">${u.kilang_sebelah.toLocaleString()} m³</span></div>
+                  <div class="border-t-2 border-slate-800 mt-1 pt-1 ${isHighSession ? 'text-rose-800' : 'text-emerald-900'} font-black text-[13px]">
+                    SCK BERSIH: ${u.sck_bersih.toLocaleString()} m³
+                  </div>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-2.5">
@@ -2018,32 +2451,32 @@
       }
 
       document.getElementById('a4-report-2').innerHTML = `
-        <div class="flex items-center justify-between border-b-2 border-slate-800 pb-2 mb-3">
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-lg bg-sck-primary text-white font-extrabold text-xs flex items-center justify-center">SCK</div>
+            <div class="w-9 h-9 rounded-lg bg-sck-primary text-white font-black text-xs flex items-center justify-center">SCK</div>
             <div>
-              <h1 class="text-sm font-extrabold tracking-tight text-slate-900 uppercase">Laporan Bergambar & Pengesahan Bacaan Meter Air</h1>
-              <p class="text-[10px] text-slate-600">Bukti Gambar Lapangan (Timemark) &bull; Bulan ${monthName}</p>
+              <h1 class="text-sm font-black tracking-tight text-slate-950 uppercase">Laporan Bergambar & Pengesahan Bacaan Meter Air</h1>
+              <p class="text-[10px] font-semibold text-slate-700">Bukti Gambar Lapangan (Timemark) &bull; Bulan ${monthName}</p>
             </div>
           </div>
-          <div class="text-right text-[9px] text-slate-600">
-            <div class="font-bold text-slate-900">Page: 2 of 2</div>
-            <div>Dicetak: ${formatDateMY(getTodayISO())}</div>
+          <div class="text-right text-[10px] text-slate-800">
+            <div class="font-black text-slate-950">Halaman: 2 of 2</div>
+            <div class="font-bold">Dicetak: ${formatDateMY(getTodayISO())}</div>
           </div>
         </div>
 
         ${photoSectionsHTML}
 
-        <div class="mt-4 pt-3 border-t border-slate-300 flex items-center justify-between text-[9.5px] text-slate-700">
+        <div class="mt-4 pt-3 border-t-2 border-slate-800 flex items-center justify-between text-[10.5px] text-slate-950">
           <div>
-            <div class="font-bold">Disediakan Oleh:</div>
-            <div class="mt-6 border-b border-slate-700 w-44"></div>
-            <div class="mt-1">${preparedBy}</div>
+            <div class="font-extrabold">Disediakan Oleh:</div>
+            <div class="mt-7 border-b-2 border-slate-800 w-48"></div>
+            <div class="mt-1 font-bold">${preparedBy}</div>
           </div>
           <div>
-            <div class="font-bold">Disemak & Disahkan Oleh:</div>
-            <div class="mt-6 border-b border-slate-700 w-44"></div>
-            <div class="mt-1">Pengurusan SCK Kuantan</div>
+            <div class="font-extrabold">Disemak & Disahkan Oleh:</div>
+            <div class="mt-7 border-b-2 border-slate-800 w-48"></div>
+            <div class="mt-1 font-bold">Pengurusan SCK Kuantan</div>
           </div>
         </div>
       `;
@@ -2068,7 +2501,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 12. EKSPORT CSV & BACKUP / RESTORE JSON
+    // 13. EKSPORT CSV & BACKUP / RESTORE JSON
     // -----------------------------------------------------------------------
     function exportCSV() {
       const monthRecs = getMonthRecords(selectedMonthKey);
@@ -2161,7 +2594,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 13. MODAL & TOAST
+    // 14. MODAL & TOAST
     // -----------------------------------------------------------------------
     function openIphoneGuideModal() {
       document.getElementById('iphone-modal').classList.remove('hidden');
@@ -2216,11 +2649,13 @@
       promptDeleteRecord,
       closeDeleteModal,
       printReports,
-      renderA4Reports
+      renderA4Reports,
+      handleThresholdInputChange,
+      resetAutoThreshold
     });
 
     // -----------------------------------------------------------------------
-    // 14. INISIALISASI APLIKASI & PENGAWASAN STATUS AUTH GOOGLE
+    // 15. INISIALISASI APLIKASI & PENGAWASAN STATUS AUTH GOOGLE
     // -----------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
@@ -2233,10 +2668,8 @@
       const todayISO = getTodayISO();
       document.getElementById('record-date').value = todayISO;
 
-      // Muatkan data segera supaya pratonton laman web sentiasa aktif
       loadLocalRecordsFallback();
 
-      // Semak keputusan pengalihan (Redirect) jika pengguna dialihkan selepas popup disekat
       getRedirectResult(auth)
         .then((result) => {
           if (result && result.user) {
@@ -2251,7 +2684,6 @@
           console.warn('Ralat Redirect Result:', err.code);
         });
 
-      // Pantau status pengesahan Google Firebase Auth
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
         updateHeaderAuthUI();
@@ -2261,8 +2693,6 @@
           closeAuthModal();
           startFirestoreRealtimeSync();
         } else {
-          // Jika pengguna belum log masuk, paparkan modal Google Login Popup
-          // kecuali mereka telah memilih Mod Tetamu dalam sesi ini
           if (!sessionStorage.getItem(GUEST_DISMISSED_KEY)) {
             openAuthModal();
           } else {
